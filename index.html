@@ -181,6 +181,9 @@
     .hero h1 { color: var(--deep-blue); font-size: clamp(5rem, 22vw, 9rem); text-shadow: 3px 5px 0 #829bd822; }
     .hero-copy { max-width: 430px; margin: 8px auto 22px; color: var(--muted); font-size: clamp(1.05rem, 4vw, 1.23rem); }
     .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .music-player { width: min(420px, 100%); margin: 18px auto 0; }
+    .music-player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 16px; box-shadow: 0 10px 30px #59587a24; }
+    .music-player a { display: inline-block; margin-top: 6px; color: var(--deep-blue); font-size: .9rem; }
     .hero-sparkle { position: absolute; z-index: -1; color: var(--gold); animation: twinkle 2.5s ease-in-out infinite; }
     .sparkle-one { top: 18%; right: 10%; font-size: 2rem; }
     .sparkle-two { bottom: 23%; left: 8%; font-size: 1.6rem; animation-delay: .9s; }
@@ -340,8 +343,8 @@
         <p class="hero-copy">السنة الجديدة جاية ومعاها رسالة صغيرة تفكرك قد إيه إنتي مميزة وغالية 🤍</p>
         <div class="actions">
           <button class="button" id="celebrate" type="button">اطلبي أمنية ✨</button>
-          <button class="button secondary" id="music" type="button">🎵 نغمة هادية</button>
         </div>
+        <div class="music-player" id="music-player" hidden></div>
         <p class="hero-foot">كمّلي لتحت.. كل كارت فيه حاجة حلوة ليكي</p>
       </div>
     </header>
@@ -514,6 +517,9 @@
     byId("confirm-sent").addEventListener("click", () => {
       if (byId("confirm-sent").disabled || !byId("message-text").value.trim()) return;
       byId("main").style.display = "block";
+      const player = byId("music-player");
+      player.hidden = false;
+      player.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/cODPEy4Vd7o?autoplay=1&amp;rel=0" title="الأغنية التي اختارتها سو" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a href="https://youtu.be/cODPEy4Vd7o" target="_blank" rel="noopener noreferrer">لو ما اشتغلتش تلقائيًا، افتحي الأغنية على YouTube</a>';
       byId("gate").classList.add("open");
       window.scrollTo(0, 0);
       celebration();
@@ -581,39 +587,6 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    const melody = [523, 659, 784, 659, 587, 698, 880, 698, 440, 523, 659, 523];
-    let audio;
-    let musicTimer;
-    let musicStep = 0;
-    byId("music").addEventListener("click", async () => {
-      const button = byId("music");
-      if (musicTimer) {
-        clearInterval(musicTimer);
-        musicTimer = undefined;
-        button.textContent = "🎵 نغمة هادية";
-        return;
-      }
-      try {
-        audio ||= new (window.AudioContext || window.webkitAudioContext)();
-        await audio.resume();
-        musicTimer = setInterval(() => {
-          const oscillator = audio.createOscillator();
-          const gain = audio.createGain();
-          const start = audio.currentTime;
-          oscillator.frequency.value = melody[musicStep++ % melody.length];
-          oscillator.type = "sine";
-          gain.gain.setValueAtTime(.06, start);
-          gain.gain.exponentialRampToValueAtTime(.001, start + .9);
-          oscillator.connect(gain).connect(audio.destination);
-          oscillator.start(start);
-          oscillator.stop(start + .9);
-        }, 480);
-        button.textContent = "⏸ وقّفي النغمة";
-      } catch (error) {
-        button.textContent = "الصوت مش متاح هنا";
-        throw error;
-      }
-    });
   </script>
 </body>
 </html>
