@@ -38,9 +38,9 @@
       line-height: 1.9;
       text-align: center;
     }
-    button, input { font: inherit; }
+    button, input, textarea { font: inherit; }
     button { cursor: pointer; }
-    button:focus-visible, input:focus-visible { outline: 3px solid var(--deep-blue); outline-offset: 4px; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--deep-blue); outline-offset: 4px; }
     h1, h2, h3 { margin: 0; line-height: 1.5; }
     h1, .handwritten { font-family: "Amiri", "Aref Ruqaa", serif; }
     p { margin: 10px 0; }
@@ -138,6 +138,21 @@
       text-align: center;
       letter-spacing: .22em;
     }
+    #message-text {
+      width: 100%;
+      min-height: 135px;
+      margin: 8px 0 12px;
+      padding: 12px 14px;
+      resize: vertical;
+      border: 1px solid #b9c6e5;
+      border-radius: 16px;
+      color: var(--ink);
+      background: white;
+      text-align: right;
+    }
+    .invite .button { width: 100%; margin-top: 6px; }
+    .invite .button:disabled { cursor: not-allowed; opacity: .48; transform: none; box-shadow: none; }
+    #message-status { min-height: 3.8em; font-size: .93rem; }
     #error { min-height: 1.8em; margin: 5px 0 0; color: #b34c68; }
     #gate.open { visibility: hidden; opacity: 0; }
     #gate.open .invite { opacity: 0; transform: translateY(-12px) rotate(2deg) scale(.96); }
@@ -300,6 +315,17 @@
       <button class="button" type="submit">افتحي الرسالة ✨</button>
       <p id="error" role="alert" aria-live="polite"></p>
     </form>
+    <section class="invite" id="message-step" aria-labelledby="message-title" hidden>
+      <span class="envelope" aria-hidden="true">🔐</span>
+      <p class="eyebrow">خطوة أخيرة قبل ما تفتحي</p>
+      <h1 id="message-title">باب الرسالة</h1>
+      <p>اكتبيلي رسالة صغيرة. هنجهزها في بريدك، وبعد ما تبعتيها ارجعي واضغطي الزر عشان الباب يفتح 🤍</p>
+      <label for="message-text" class="visually-hidden">اكتبي رسالتك</label>
+      <textarea id="message-text" placeholder="رسالتك هنا..." required></textarea>
+      <button class="button" id="send-message" type="button">جهزي رسالة الإيميل ✉️</button>
+      <button class="button secondary" id="confirm-sent" type="button" disabled>بعت الرسالة، افتحي الباب</button>
+      <p id="message-status" role="status" aria-live="polite"></p>
+    </section>
   </div>
   <canvas id="sky" aria-hidden="true"></canvas>
 
@@ -461,6 +487,32 @@
       }
       byId("error").textContent = "";
       password.blur();
+      byId("gate-form").hidden = true;
+      byId("message-step").hidden = false;
+      byId("message-text").focus();
+    });
+
+    byId("send-message").addEventListener("click", () => {
+      const message = byId("message-text").value.trim();
+      if (!message) {
+        byId("message-status").textContent = "اكتبي رسالتك الأول، وبعدها جهزي الإيميل 🤍";
+        byId("message-text").focus();
+        return;
+      }
+      const subject = encodeURIComponent("رسالة من سو");
+      const body = encodeURIComponent(message);
+      byId("confirm-sent").disabled = false;
+      byId("message-status").textContent = "فتحنا بريدك برسالة جاهزة. ابعتيها من هناك، وبعدها ارجعي واضغطي الزر لفتح الموقع.";
+      window.location.href = `mailto:Mohamedibrahim66688@gmail.com?subject=${subject}&body=${body}`;
+    });
+
+    byId("message-text").addEventListener("input", () => {
+      byId("confirm-sent").disabled = true;
+      byId("message-status").textContent = "";
+    });
+
+    byId("confirm-sent").addEventListener("click", () => {
+      if (byId("confirm-sent").disabled || !byId("message-text").value.trim()) return;
       byId("main").style.display = "block";
       byId("gate").classList.add("open");
       window.scrollTo(0, 0);
